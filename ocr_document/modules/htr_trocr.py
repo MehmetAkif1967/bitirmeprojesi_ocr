@@ -38,22 +38,29 @@ class HandwritingRecognizer:
             pixel_values = self.processor(images=pil_images, return_tensors="pt").pixel_values.to(self.device)
 
             with torch.amp.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
-                generated_ids = self.model.generate(
+                out = self.model.generate(
                     pixel_values,
                     max_new_tokens=48,
                     num_beams=1,
                     use_cache=True,
+                    return_dict_in_generate=True,
+                    output_scores=True,
                 )
+            generated_ids = out.sequences
+            # Mean token probability of each line, padding excluded
+            token_probs = self.model.compute_transition_scores(generated_ids, out.scores, normalize_logits=True).float().exp()
+            valid = (generated_ids[:, -token_probs.shape[1]:] != self.processor.tokenizer.pad_token_id).float()
+            confidences = ((token_probs.nan_to_num() * valid).sum(1) / valid.sum(1).clamp(min=1)).tolist()
 
             decoded_texts = self.processor.batch_decode(generated_ids, skip_special_tokens=True)
 
-            for item, text in zip(batch, decoded_texts):
+            for item, text, conf in zip(batch, decoded_texts, confidences):
                 cleaned = text.strip()
                 if cleaned:
                     results.append({
                         "text": cleaned,
                         "bbox": item["bbox"],
-                        "confidence": item["det_confidence"],
+                        "confidence": conf,
                         "source": "handwritten",
                     })
 

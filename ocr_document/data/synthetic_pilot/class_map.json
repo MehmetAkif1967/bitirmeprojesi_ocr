@@ -1,0 +1,7 @@
+{
+  "0": "Cheque",
+  "1": "Promissory_Note",
+  "2": "Invoice",
+  "3": "Receipt",
+  "4": "Bank_Slip"
+}

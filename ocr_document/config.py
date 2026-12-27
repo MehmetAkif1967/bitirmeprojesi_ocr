@@ -8,7 +8,9 @@ CLASSES = [
     "Bank_Slip",        # Banka dekontu
 ]
 
-YOLO_MODEL_PATH = "yolo11n.pt"
+_ROOT = Path(__file__).resolve().parent
+YOLO_MODEL_PATH = str(_ROOT.parent / "modeller" / "yolo_baslangic" / "best.pt")
+FUSION_WEIGHTS_PATH = str(_ROOT / "checkpoints" / "fusion_mlp_pilot.pt")
 TROCR_MODEL_NAME = "microsoft/trocr-base-handwritten"
 BERTURK_MODEL_NAME = "dbmdz/bert-base-turkish-cased"
 

@@ -10,7 +10,7 @@ class PrintedTextRecognizer:
     Avoids Windows CUDA DLL conflicts between PyTorch and PaddlePaddle.
     """
 
-    def __init__(self, lang: str = "tr", use_torch_gpu: bool = True, model_size: str = "medium"):
+    def __init__(self, lang: str = "tr", use_torch_gpu: bool = True, device: str = "cuda", model_size: str = "medium"):
         self.lang = lang
         model_type = ModelType.MEDIUM if model_size == "medium" else ModelType.SMALL
 
@@ -26,11 +26,11 @@ class PrintedTextRecognizer:
                     "Rec.lang_type": LangRec.CH,
                     "Rec.ocr_version": OCRVersion.PPOCRV6,
                     "Rec.model_type": model_type,
-                    "EngineConfig.torch.use_cuda": True,
+                    "EngineConfig.torch.use_cuda": device == "cuda",
                     "EngineConfig.torch.cuda_ep_cfg.device_id": 0,
                 }
             )
-            self.backend_used = f"rapidocr_ppocrv6_{model_size}_torch_cuda"
+            self.backend_used = f"rapidocr_ppocrv6_{model_size}_torch_{device}"
         else:
             self.ocr = RapidOCR(
                 params={

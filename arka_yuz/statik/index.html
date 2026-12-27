@@ -19,9 +19,10 @@ li button:hover,li button[aria-current=true]{background:#eef4fc}li small{display
 label.sec{font-size:14px;cursor:pointer}.renk{display:inline-block;width:12px;height:12px;border:3px solid;vertical-align:-1px;margin:0 4px}
 #sahne{position:relative;line-height:0}#sahne img{width:100%;height:auto}#sahne svg{position:absolute;inset:0;width:100%;height:100%}
 rect{fill:transparent;stroke-width:2.5;vector-effect:non-scaling-stroke}rect.handwriting{stroke:var(--el)}rect.signature{stroke:var(--imza)}
+#tur{font-weight:600;margin:0 0 12px}#tur.uyari{color:var(--imza)}h3{font-size:15px;margin:18px 0 4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;font-family:inherit;margin:0;padding:10px;background:#f4f6f9;border-radius:6px}a.dugme{color:inherit;text-decoration:none}
 .gizle-el rect.handwriting,.gizle-imza rect.signature{display:none}
 </style>
-<header><h1>Doküman Analizi</h1><p>İlk sürüm: el yazısı ve imza tespiti yapar. Metin tanıma ve belge sınıflandırma henüz eklenmedi.</p></header>
+<header><h1>Doküman Analizi</h1><p>Geliştirme sürümü. El yazısı tanıma modeli henüz Türkçe için eğitilmedi, el yazısı metinleri hatalı olabilir.</p></header>
 <main>
 <section><h2>Belge yükle</h2>
 <label id="birak"><input type="file" id="dosya" accept=".jpg,.jpeg,.png,.pdf">Dosya seçin veya buraya bırakın<small id="sinir">JPG, PNG veya PDF</small></label>
@@ -31,10 +32,10 @@ rect{fill:transparent;stroke-width:2.5;vector-effect:non-scaling-stroke}rect.han
 <label class="sec"><input type="checkbox" id="g-el" checked><span class="renk" style="color:var(--el)"></span>El yazısı (<span id="n-el"></span>)</label>
 <label class="sec"><input type="checkbox" id="g-imza" checked><span class="renk" style="color:var(--imza)"></span>İmza (<span id="n-imza"></span>)</label>
 <span id="gezinti"><button class="dugme" id="geri">Önceki</button> <span id="no"></span> <button class="dugme" id="ileri">Sonraki</button></span>
-<button class="dugme" id="sil">Sil</button></div><p id="sayfahata" hidden></p><div id="sahne"><img id="resim" alt="Belge sayfası"><svg id="kutular" preserveAspectRatio="none"></svg></div></div></section>
+<a class="dugme" id="indir" download>TXT indir</a> <button class="dugme" id="sil">Sil</button></div><p id="tur"></p><p id="sayfahata" hidden></p><div id="sahne"><img id="resim" alt="Belge sayfası"><svg id="kutular" preserveAspectRatio="none"></svg></div><div id="metinler"><h3>El yazısı</h3><pre id="m-el"></pre><h3>Basılı metin</h3><pre id="m-basili"></pre><h3>Birleştirilmiş metin</h3><pre id="m-tam"></pre></div></div></section>
 </main>
 <script>
-const $=i=>document.getElementById(i),AD={pending:"beklemede",processing:"devam ediyor",completed:"tamamlandı",failed:"hata ile sonuçlandı"};
+const TUR={cheque:"Çek",promissory_note:"Senet",invoice:"Fatura",receipt:"Makbuz",bank_slip:"Banka dekontu"},$=i=>document.getElementById(i),AD={pending:"beklemede",processing:"devam ediyor",completed:"tamamlandı",failed:"hata ile sonuçlandı"};
 let ayar={},secili=null,sonuc=null,sayfa=1;
 async function api(u,o){let r;try{r=await fetch(u,o)}catch{throw Error("Sunucuya ulaşılamıyor.")}const j=await r.json();if(!r.ok)throw Error(j.message||"İşlem başarısız.");return j}
 function mesaj(t,h){$("mesaj").textContent=t;$("mesaj").className=h?"hata":""}
@@ -43,7 +44,8 @@ async function ac(d){try{if(d.status==="failed"){const j=await api("/api/jobs/"+
 const s=await api(`/api/documents/${d.document_id}/results`);sonuc=s;secili=d.document_id;sayfa=1;mesaj("");goster();listele()}catch(e){mesaj(e.message,1)}}
 function goster(){const p=sonuc.pages[sayfa-1],t=p.detections||[];$("bos").hidden=true;$("icerik").hidden=false;$("ad").textContent=sonuc.file_name;$("no").textContent=`${sayfa} / ${sonuc.pages.length}`;$("gezinti").hidden=sonuc.pages.length<2;$("geri").disabled=sayfa<2;$("ileri").disabled=sayfa>=sonuc.pages.length;
 $("n-el").textContent=t.filter(x=>x.type==="handwriting").length;$("n-imza").textContent=t.filter(x=>x.type==="signature").length;
-$("sayfahata").hidden=!p.error;$("sayfahata").textContent=p.error?.message||"";$("sahne").hidden=!!p.error;if(p.error)return;
+$("sayfahata").hidden=!p.error;$("sayfahata").textContent=p.error?.message||"";$("sahne").hidden=!!p.error;$("metinler").hidden=$("tur").hidden=!p.category;$("indir").href=`/api/documents/${sonuc.document_id}/export`;if(p.error)return;
+if(p.category){$("tur").textContent=`Belge türü: ${TUR[p.category]} · `+(p.confidence_method==="rule_match_ratio"?`kural eşleşme oranı ${p.confidence.toFixed(2)}`:`model skoru ${p.confidence.toFixed(2)}`)+(p.low_confidence?" · Düşük güven, sonucu kontrol edin":"");$("tur").className=p.low_confidence?"uyari":"";const y=l=>l.map(x=>x.text).join("\n")||"(yok)";$("m-el").textContent=y(p.handwriting_texts);$("m-basili").textContent=y(p.printed_texts);$("m-tam").textContent=p.full_text||"(yok)"}
 $("resim").src=`/api/documents/${sonuc.document_id}/pages/${sayfa}/image`;const v=$("kutular"),N="http://www.w3.org/2000/svg";v.setAttribute("viewBox",`0 0 ${p.width} ${p.height}`);
 v.replaceChildren(...t.map(x=>{const r=document.createElementNS(N,"rect"),b=document.createElementNS(N,"title"),[a,c,e,f]=x.bbox;r.setAttribute("x",a);r.setAttribute("y",c);r.setAttribute("width",e-a);r.setAttribute("height",f-c);r.setAttribute("class",x.type);b.textContent=(x.type==="signature"?"İmza":"El yazısı")+`, güven %${Math.round(x.confidence*100)}`;r.append(b);return r}))}
 async function yukle(f){if(!f)return;if(f.size>ayar.max_file_size)return mesaj(`Dosya en fazla ${ayar.max_file_size/1048576} MB olabilir.`,1);

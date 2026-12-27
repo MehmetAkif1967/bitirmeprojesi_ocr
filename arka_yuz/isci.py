@@ -4,46 +4,39 @@ import multiprocessing as mp
 import os
 import threading
 
-from . import ayarlar, depo, dosya
+from . import depo, dosya
 
 log = logging.getLogger("bm495")
-SINIF = {0: "handwriting", 1: "signature"}
+ASAMALAR = ["detection", "handwriting_ocr", "printed_ocr", "merge", "classification"]
+BOS_SONUC = {"category": None, "confidence": None, "confidence_method": None, "low_confidence": None, "handwriting_texts": None, "printed_texts": None, "full_text": None}
 
 
-def _tespit(model, goruntu):
-    kutular = model.predict(dosya.bgr(goruntu), imgsz=640, conf=ayarlar.GUVEN_ESIGI, verbose=False)[0].boxes
-    return [{"type": SINIF[int(k.cls)], "confidence": round(float(k.conf), 4), "bbox": [round(float(v), 1) for v in k.xyxy[0]]} for k in kutular]
-
-
-def belge_isle(model, kayit):
+def belge_isle(hat, kayit):
     """Sayfaları sırayla işler. Bir sayfadaki hata diğerlerini durdurmaz (SRS NFR-16)."""
     dizin = depo.belge_dizini(kayit["document_id"])
     yol = dizin / f"asil{kayit['extension']}"
     sayfalar = []
     for no in range(1, kayit["page_count"] + 1):
-        s = {"page_number": no, "category": None, "confidence": None, "confidence_method": None,
-             "handwriting_texts": None, "printed_texts": None, "full_text": None}
+        s = {"page_number": no, **BOS_SONUC}
         try:
             g, dpi = dosya.sayfa_goruntusu(yol, no)
-            s.update(width=g.width, height=g.height, dpi=dpi, detections=_tespit(model, g))
+            s.update(width=g.width, height=g.height, dpi=dpi, **hat.isle(g))
         except Exception:
             log.exception("sayfa işlenemedi job_id=%s document_id=%s sayfa=%s", kayit["job_id"], kayit["document_id"], no)
             s["error"] = {"error_code": "page_failed", "message": "Bu sayfa işlenemedi."}
         sayfalar.append(s)
     if all("error" in s for s in sayfalar):
         raise RuntimeError("hiçbir sayfa işlenemedi")
-    # category ve metin alanları OCR ile sınıflandırma eklenene kadar null kalır.
     depo.yaz(dizin / "sonuc.json", {"document_id": kayit["document_id"], "job_id": kayit["job_id"], "file_name": kayit["file_name"],
-                                    "completed_stages": ["detection"], "pages": sayfalar})
+                                    "completed_stages": ASAMALAR, "pages": sayfalar})
 
 
 def isci_ana(kuyruk, hazir):
     os.environ["YOLO_OFFLINE"] = "true"  # belge işlerken dışarıya bağlantı kurulmaz (SRS NFR-19)
     logging.basicConfig(level=logging.INFO)
-    from ultralytics import YOLO
-    import numpy as np
-    model = YOLO(str(ayarlar.MODEL))
-    model.predict(np.zeros((64, 64, 3), np.uint8), imgsz=640, verbose=False)
+    from .hat import Hat
+    hat = Hat()  # hazır modeller yalnızca burada, ilk açılışta indirilir
+    os.environ["HF_HUB_OFFLINE"] = "1"
     hazir.set()
     while (job_id := kuyruk.get()) is not None:
         try:
@@ -51,7 +44,7 @@ def isci_ana(kuyruk, hazir):
             if not kayit or kayit["status"] != "pending":
                 continue
             depo.is_guncelle(job_id, "processing")
-            belge_isle(model, kayit)
+            belge_isle(hat, kayit)
             depo.is_guncelle(job_id, "completed")
         except Exception:
             log.exception("işlem başarısız job_id=%s", job_id)

@@ -124,6 +124,6 @@ class MultimodalClassifierWrapper:
         return {
             "predicted_class": self.class_names[best_idx],
             "confidence": float(probs[best_idx]),
-            "method": "multimodal_fusion_trained_head" if self.is_trained_head else "multimodal_fusion_untrained_head",
+            "method": "softmax_probability" if self.is_trained_head else "softmax_probability_untrained_head",
             "probabilities": {cls: round(float(p), 4) for cls, p in zip(self.class_names, probs)},
         }

@@ -3,7 +3,7 @@ from typing import List
 import cv2
 import numpy as np
 from PIL import Image
-from pdf2image import convert_from_path
+import pymupdf
 
 SUPPORTED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 SUPPORTED_PDF_EXTS = {".pdf"}
@@ -26,9 +26,10 @@ def load_document_pages(file_path: str, max_long_side: int = 1600, dpi: int = 20
         with Image.open(path) as pil_img:
             pages_rgb.append(np.array(pil_img.convert("RGB")))
     elif ext in SUPPORTED_PDF_EXTS:
-        pil_pages = convert_from_path(str(path), dpi=dpi)
-        for pil_img in pil_pages:
-            pages_rgb.append(np.array(pil_img.convert("RGB")))
+        with pymupdf.open(path) as pdf:
+            for page in pdf:
+                pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csRGB, alpha=False)
+                pages_rgb.append(np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, 3).copy())
     else:
         raise ValueError(f"Unsupported file format '{ext}'. Supported: {sorted(SUPPORTED_EXTS)}")
 

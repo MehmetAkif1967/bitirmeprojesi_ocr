@@ -10,7 +10,9 @@ from arka_yuz import ayarlar, depo, main
 from conftest import bekle
 
 TEST = Path(__file__).parent.parent / "veri_seti" / "goruntuler" / "test"
-CEK = next(TEST.glob("cek_*.jpg")).read_bytes()
+ETIKET = TEST.parents[1] / "etiketler/test"
+# Hem el yazısı (0) hem imza (1) etiketi olan ilk çek
+CEK = next(y for y in sorted(TEST.glob("cek_*.jpg")) if {s[0] for s in (ETIKET / f"{y.stem}.txt").read_text().splitlines()} == {"0", "1"}).read_bytes()
 
 
 def gonder(c, ad, veri): return c.post("/api/documents", files={"file": (ad, veri)})
@@ -43,7 +45,11 @@ def test_goruntu_islenir(istemci):
     j, s = isle(istemci, "çek örneği.jpg", CEK)
     p = s["pages"][0]
     assert s["file_name"] == j["file_name"] == "çek örneği.jpg"
-    assert "signature" in {d["type"] for d in p["detections"]} and p["category"] is None
+    assert "signature" in {d["type"] for d in p["detections"]}
+    assert p["category"] == "cheque" and p["confidence_method"] in ("rule_match_ratio", "softmax_probability") and 0 <= p["confidence"] <= 1
+    assert p["printed_texts"] and p["handwriting_texts"] and p["full_text"]
+    for t in p["printed_texts"] + p["handwriting_texts"]:
+        assert 0 <= t["bbox"][0] < t["bbox"][2] <= p["width"] + 1 and 0 <= t["confidence"] <= 1
     for d in p["detections"]:
         x1, y1, x2, y2 = d["bbox"]
         assert 0 <= x1 < x2 <= p["width"] and 0 <= y1 < y2 <= p["height"]
@@ -65,6 +71,10 @@ def test_cok_sayfali_pdf(istemci):
     j, s = isle(istemci, "iki.pdf", pdf(2))
     assert [p["page_number"] for p in s["pages"]] == [1, 2] and all(p["detections"] for p in s["pages"])
     assert istemci.get(f"/api/documents/{j['document_id']}/pages/2/image").status_code == 200
+    x = istemci.get(f"/api/documents/{j['document_id']}/export")
+    assert x.status_code == 200 and "attachment" in x.headers["content-disposition"]
+    m = x.content.decode("utf-8-sig")
+    assert m.index("Sayfa 1") < m.index("[El yazısı]") < m.index("[Basılı metin]") < m.index("Sayfa 2")
     for n in (0, 3):
         assert istemci.get(f"/api/documents/{j['document_id']}/pages/{n}/image").status_code == 404
 
@@ -111,9 +121,28 @@ def test_isci_cokerse_yarim_is_failed_bekleyen_is_tamamlanir(istemci):
     depo.is_guncelle(yarim["job_id"], "processing")
     depo.is_guncelle(bekleyen["job_id"], "pending")
     u = f"/api/documents/{yarim['document_id']}"
-    assert istemci.get(u + "/results").status_code == istemci.delete(u).status_code == 409
+    assert istemci.get(u + "/export").status_code == istemci.get(u + "/results").status_code == istemci.delete(u).status_code == 409
     eski = main.yonetici.surec
     eski.terminate()
     bekle(lambda: main.yonetici.surec is not eski and main.yonetici.hazir_mi())
     assert istemci.get(f"/api/jobs/{yarim['job_id']}").json()["error"]["error_code"] == "worker_stopped"
     bekle(lambda: istemci.get(f"/api/jobs/{bekleyen['job_id']}").json()["status"] == "completed")
+
+
+def test_erken_cikis_buyuk_harfli_turkce():
+    from ocr_document.modules.early_exit import run_early_exit
+    for metin, tur in (("E-ARŞİV FATURA\nFATURA TARİHİ: 01.01.2026", "Invoice"), ("KEŞİDE TARİHİ ÇEK NO: 5", "Cheque"), ("e-Fatura\nFatura Tarihi", "Invoice")):
+        assert run_early_exit(metin)["predicted_class"] == tur
+    assert run_early_exit("") is None and run_early_exit("fatura no") is None
+
+
+def test_imza_maskelenir_ama_metne_cevrilmez():
+    import numpy as np
+    from ocr_document.modules.detector import HandwritingDetector
+    d = HandwritingDetector(str(ayarlar.MODEL), "cpu")
+    g = np.array(Image.open(io.BytesIO(CEK)).convert("RGB"))
+    s = d.detect_and_mask(g)
+    assert len(s["crops"]) == sum(k["label"] == "el_yazisi" for k in s["detections"]) < len(s["detections"])
+    for k in s["detections"]:
+        x1, y1, x2, y2 = k["bbox"]
+        assert (s["masked_image"][y1:y2, x1:x2] == 255).all() and not (g[y1:y2, x1:x2] == 255).all()

@@ -36,7 +36,7 @@ class HandwritingDetector:
                     detections.append({"bbox": [x1, y1, x2, y2], "confidence": 1.0, "label": "mock_handwriting"})
         else:
             results = self.model.predict(
-                source=image_rgb,
+                source=np.ascontiguousarray(image_rgb[..., ::-1]),  # Ultralytics expects BGR arrays
                 device=self.device,
                 conf=self.conf_threshold,
                 verbose=False,
@@ -60,17 +60,19 @@ class HandwritingDetector:
 
         for det in detections:
             x1, y1, x2, y2 = det["bbox"]
-            crop = image_rgb[y1:y2, x1:x2].copy()
-            crops.append({
-                "image": crop,
-                "bbox": [x1, y1, x2, y2],
-                "det_confidence": det["confidence"],
-                "label": det["label"],
-            })
+            # Signatures are masked but never sent to TrOCR (SDD 4.2)
+            if det["label"] != "imza":
+                crops.append({
+                    "image": image_rgb[y1:y2, x1:x2].copy(),
+                    "bbox": [x1, y1, x2, y2],
+                    "det_confidence": det["confidence"],
+                    "label": det["label"],
+                })
             # Mask detected handwriting area with white pixels to prevent duplicate OCR reads
             masked_image[y1:y2, x1:x2] = 255
 
         return {
+            "detections": detections,
             "crops": crops,
             "masked_image": masked_image,
             "used_untrained_bypass": (not self.is_custom_handwriting_model and not mock_boxes and not force_untrained_yolo),

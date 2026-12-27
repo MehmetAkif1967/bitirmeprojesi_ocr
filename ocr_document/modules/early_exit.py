@@ -40,6 +40,11 @@ EARLY_EXIT_RULES = {
 }
 
 
+def _fold(text: str) -> str:
+    """Lowercases Turkish text and maps dotted/dotless i to a plain 'i' (all patterns accept 'i')."""
+    return text.replace("İ", "i").replace("I", "i").lower().replace("ı", "i").replace("\u0307", "")
+
+
 def run_early_exit(merged_text: str, min_matches: int = 2) -> Optional[Dict]:
     """
     Evaluates rule-based regex patterns on merged text.
@@ -48,7 +53,7 @@ def run_early_exit(merged_text: str, min_matches: int = 2) -> Optional[Dict]:
     if not merged_text or not merged_text.strip():
         return None
 
-    normalized = merged_text.lower()
+    normalized = _fold(merged_text)
     scores: Dict[str, int] = {}
     matched_patterns: Dict[str, list] = {}
 
@@ -67,14 +72,13 @@ def run_early_exit(merged_text: str, min_matches: int = 2) -> Optional[Dict]:
 
     # Require unambiguous match to trigger early exit
     if top_hits >= min_matches and top_hits > second_hits:
-        confidence = min(0.99, 0.80 + 0.05 * top_hits)
+        confidence = top_hits / len(EARLY_EXIT_RULES[top_class])  # rule_match_ratio, not a probability (SDD 4.6)
         return {
             "predicted_class": top_class,
             "confidence": confidence,
-            "method": "early_exit_regex",
+            "method": "rule_match_ratio",
             "matched_hits": top_hits,
             "matched_patterns": matched_patterns[top_class],
-            "probabilities": {c: (confidence if c == top_class else round((1.0 - confidence) / 4, 4)) for c in EARLY_EXIT_RULES},
         }
 
     return None

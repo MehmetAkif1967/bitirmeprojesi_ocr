@@ -1,4 +1,4 @@
-"""FastAPI uygulaması: SDD 6.2'deki uç noktalar. /export, metin tanıma eklenince yazılacak.
+"""FastAPI uygulaması: SDD 6.2'deki uç noktalar.
 
 Çalıştırma: python -m uvicorn arka_yuz.main:app --host 127.0.0.1 --port 8000
 """
@@ -6,6 +6,7 @@ import io
 import logging
 import shutil
 import uuid
+from urllib.parse import quote
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
@@ -28,7 +29,7 @@ async def omur(app):
     yonetici.durdur()
 
 
-app = FastAPI(title="Doküman Sınıflandırma ve OCR Sistemi", version="0.1", lifespan=omur)
+app = FastAPI(title="Doküman Sınıflandırma ve OCR Sistemi", version="0.2", lifespan=omur)
 
 
 def hata(durum, kod, mesaj): return HTTPException(durum, {"error_code": kod, "message": mesaj})
@@ -103,6 +104,29 @@ def sonuclar(document_id: uuid.UUID):
     if _is(document_id)["status"] != "completed":
         raise hata(409, "not_completed", "Belgenin işlenmesi tamamlanmadı.")
     return depo.oku(depo.belge_dizini(document_id.hex) / "sonuc.json")
+
+
+TUR = {"cheque": "Çek", "promissory_note": "Senet", "invoice": "Fatura", "receipt": "Makbuz", "bank_slip": "Banka dekontu"}
+
+
+@app.get("/api/documents/{document_id}/export")
+def disa_aktar(document_id: uuid.UUID):
+    s = sonuclar(document_id)
+    satir = [s["file_name"]]
+    for p in s["pages"]:
+        satir += ["", f"=== Sayfa {p['page_number']} ==="]
+        if "error" in p:
+            satir.append(p["error"]["message"])
+            continue
+        if not p.get("category"):
+            satir.append("Bu belge metin tanıma eklenmeden önce işlenmiş. Metin için yeniden yükleyin.")
+            continue
+        satir.append(f"Belge türü: {TUR[p['category']]} (skor {p['confidence']:.2f}, yöntem {p['confidence_method']})")
+        for baslik, metin in (("El yazısı", [t["text"] for t in p["handwriting_texts"]]), ("Basılı metin", [t["text"] for t in p["printed_texts"]]), ("Birleştirilmiş metin", [p["full_text"]])):
+            satir += ["", f"[{baslik}]", *([m for m in metin if m] or ["(yok)"])]
+    ad = quote(Path(s["file_name"]).stem + ".txt", safe="")
+    return Response("\n".join(satir).encode("utf-8-sig"), media_type="text/plain; charset=utf-8",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{ad}", "Cache-Control": "no-store"})
 
 
 @app.get("/api/documents/{document_id}/pages/{page_number}/image")

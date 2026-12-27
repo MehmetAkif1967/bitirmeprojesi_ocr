@@ -1,0 +1,74 @@
+{
+  "veri_seti (sınıflandırıcının hiç görmediği üretici)": {
+    "belge": 225,
+    "dogru": 179,
+    "dogruluk": 0.7956,
+    "macro_f1": 0.7922,
+    "sayfa_basi_ms": 626,
+    "yontem": {
+      "rule_match_ratio": {
+        "doğru": 43
+      },
+      "softmax_probability": {
+        "yanlış": 46,
+        "doğru": 136
+      }
+    },
+    "karisiklik": {
+      "cheque": {
+        "cheque": 43,
+        "bank_slip": 2
+      },
+      "bank_slip": {
+        "bank_slip": 45
+      },
+      "invoice": {
+        "invoice": 42,
+        "bank_slip": 3
+      },
+      "receipt": {
+        "bank_slip": 15,
+        "receipt": 23,
+        "invoice": 2,
+        "cheque": 5
+      },
+      "promissory_note": {
+        "promissory_note": 26,
+        "bank_slip": 16,
+        "invoice": 3
+      }
+    }
+  },
+  "synthetic_pilot (aynı üretici, görülmemiş şablon)": {
+    "belge": 150,
+    "dogru": 150,
+    "dogruluk": 1.0,
+    "macro_f1": 1.0,
+    "sayfa_basi_ms": 335,
+    "yontem": {
+      "softmax_probability": {
+        "doğru": 109
+      },
+      "rule_match_ratio": {
+        "doğru": 41
+      }
+    },
+    "karisiklik": {
+      "bank_slip": {
+        "bank_slip": 30
+      },
+      "cheque": {
+        "cheque": 30
+      },
+      "invoice": {
+        "invoice": 30
+      },
+      "promissory_note": {
+        "promissory_note": 30
+      },
+      "receipt": {
+        "receipt": 30
+      }
+    }
+  }
+}

@@ -11,3 +11,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .claude/
+# RVL-CDIP örnekleri: üçüncü kişilerin adı ve telefonu bulunuyor, paylaşılmaz
+rvl_cdip/
+.idea/
+desktop.ini

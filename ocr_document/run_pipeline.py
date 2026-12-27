@@ -106,7 +106,7 @@ def main() -> None:
         action="append",
         help="Optional manual handwriting bbox 'x1,y1,x2,y2' to test cropping, masking, and TrOCR mechanically.",
     )
-    parser.add_argument("--clf-weights", default=None, help="Optional path to trained fusion head checkpoint (.pt).")
+    parser.add_argument("--clf-weights", default=config.FUSION_WEIGHTS_PATH, help="Optional path to trained fusion head checkpoint (.pt).")
     args = parser.parse_args()
 
     mock_boxes = parse_mock_boxes(args.mock_box)
@@ -117,7 +117,7 @@ def main() -> None:
     t_init = time.perf_counter()
     detector = HandwritingDetector(config.YOLO_MODEL_PATH, device=args.device, conf_threshold=config.YOLO_CONF_THRESHOLD)
     htr = HandwritingRecognizer(config.TROCR_MODEL_NAME, device=args.device)
-    ocr = PrintedTextRecognizer(lang="tr")
+    ocr = PrintedTextRecognizer(lang="tr", device=args.device)
     classifier = MultimodalClassifierWrapper(
         config.BERTURK_MODEL_NAME,
         config.CLASSES,
@@ -192,12 +192,12 @@ def main() -> None:
                 timings_ms["multimodal_fusion"] = (time.perf_counter() - t1) * 1000.0
 
             total_ms = sum(timings_ms.values())
-            low_conf = clf_result["confidence"] < config.LOW_CONFIDENCE_THRESHOLD
+            low_conf = clf_result["method"] != "rule_match_ratio" and clf_result["confidence"] < config.LOW_CONFIDENCE_THRESHOLD
 
             print(f"Predicted Class  : {clf_result['predicted_class']} (conf={clf_result['confidence']:.4f}, method={clf_result['method']})")
             if low_conf:
                 print("[WARN] Low confidence classification detected.")
-            print(f"Class Probs      : {clf_result['probabilities']}")
+            print(f"Class Probs      : {clf_result.get('probabilities', '-')}")
             print(f"Blocks Extracted : {len(printed_blocks)} printed, {len(handwritten_blocks)} handwritten")
             print("Stage Latencies  : " + ", ".join(f"{k}={v:.1f}ms" for k, v in timings_ms.items()))
             print(f"Total Page Time  : {total_ms:.1f} ms")

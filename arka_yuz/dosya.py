@@ -2,7 +2,6 @@
 import io
 from pathlib import Path
 
-import numpy as np
 import pymupdf
 from PIL import Image, ImageOps
 
@@ -76,6 +75,3 @@ def sayfa_goruntusu(yol: Path, sayfa_no: int) -> tuple[Image.Image, int | None]:
             g = Image.alpha_composite(zemin, g)
         return g.convert("RGB"), None
 
-
-def bgr(g: Image.Image) -> np.ndarray:
-    return np.ascontiguousarray(np.asarray(g)[..., ::-1])
