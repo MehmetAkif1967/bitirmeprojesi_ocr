@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doküman Analizi</title>
+<style>
+:root{--el:#0a7d3b;--imza:#c62828;--cizgi:#d5dae1;--ana:#1f4e8c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1c2430;background:#f4f6f9}
+header{background:#fff;border-bottom:1px solid var(--cizgi);padding:14px 24px}h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#566273;font-size:14px}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;padding:20px 24px;max-width:1400px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:16px}}
+section{background:#fff;border:1px solid var(--cizgi);border-radius:8px;padding:16px;min-width:0}h2{font-size:16px;margin:0 0 10px}
+#birak{display:block;border:2px dashed #9aa8ba;border-radius:8px;padding:22px 12px;text-align:center;cursor:pointer}#birak.ustte,#birak:focus-within{border-color:var(--ana);background:#eef4fc}
+#birak input{position:absolute;opacity:0;width:1px;height:1px}#birak small{display:block;color:#566273}
+#mesaj{min-height:24px;margin:10px 0;font-size:14px}#mesaj.hata{color:var(--imza)}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--cizgi)}li button{width:100%;text-align:left;border:0;background:none;padding:10px 6px;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+li button:hover,li button[aria-current=true]{background:#eef4fc}li small{display:block;color:#566273}
+#ust{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:12px}#ust h2{margin:0;flex:1 1 200px;overflow-wrap:anywhere}
+.dugme{font:inherit;font-size:14px;border:1px solid var(--cizgi);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}.dugme:disabled{opacity:.45;cursor:default}
+label.sec{font-size:14px;cursor:pointer}.renk{display:inline-block;width:12px;height:12px;border:3px solid;vertical-align:-1px;margin:0 4px}
+#sahne{position:relative;line-height:0}#sahne img{width:100%;height:auto}#sahne svg{position:absolute;inset:0;width:100%;height:100%}
+rect{fill:transparent;stroke-width:2.5;vector-effect:non-scaling-stroke}rect.handwriting{stroke:var(--el)}rect.signature{stroke:var(--imza)}
+.gizle-el rect.handwriting,.gizle-imza rect.signature{display:none}
+</style>
+<header><h1>Doküman Analizi</h1><p>İlk sürüm: el yazısı ve imza tespiti yapar. Metin tanıma ve belge sınıflandırma henüz eklenmedi.</p></header>
+<main>
+<section><h2>Belge yükle</h2>
+<label id="birak"><input type="file" id="dosya" accept=".jpg,.jpeg,.png,.pdf">Dosya seçin veya buraya bırakın<small id="sinir">JPG, PNG veya PDF</small></label>
+<div id="mesaj" role="status"></div><h2>Belgeler</h2><ul id="liste"></ul></section>
+<section id="sonuc"><p id="bos">Sonucu görmek için bir belge yükleyin veya listeden seçin.</p>
+<div id="icerik" hidden><div id="ust"><h2 id="ad"></h2>
+<label class="sec"><input type="checkbox" id="g-el" checked><span class="renk" style="color:var(--el)"></span>El yazısı (<span id="n-el"></span>)</label>
+<label class="sec"><input type="checkbox" id="g-imza" checked><span class="renk" style="color:var(--imza)"></span>İmza (<span id="n-imza"></span>)</label>
+<span id="gezinti"><button class="dugme" id="geri">Önceki</button> <span id="no"></span> <button class="dugme" id="ileri">Sonraki</button></span>
+<button class="dugme" id="sil">Sil</button></div><p id="sayfahata" hidden></p><div id="sahne"><img id="resim" alt="Belge sayfası"><svg id="kutular" preserveAspectRatio="none"></svg></div></div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),AD={pending:"beklemede",processing:"devam ediyor",completed:"tamamlandı",failed:"hata ile sonuçlandı"};
+let ayar={},secili=null,sonuc=null,sayfa=1;
+async function api(u,o){let r;try{r=await fetch(u,o)}catch{throw Error("Sunucuya ulaşılamıyor.")}const j=await r.json();if(!r.ok)throw Error(j.message||"İşlem başarısız.");return j}
+function mesaj(t,h){$("mesaj").textContent=t;$("mesaj").className=h?"hata":""}
+async function listele(){const l=await api("/api/documents");$("liste").replaceChildren(...l.map(d=>{const li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("small");b.textContent=d.file_name;s.textContent=AD[d.status]+" · "+new Date(d.uploaded_at).toLocaleString("tr-TR");b.append(s);b.setAttribute("aria-current",d.document_id===secili);b.onclick=()=>ac(d);li.append(b);return li}))}
+async function ac(d){try{if(d.status==="failed"){const j=await api("/api/jobs/"+d.job_id);return mesaj(j.error?.message||"İşlem başarısız.",1)}
+const s=await api(`/api/documents/${d.document_id}/results`);sonuc=s;secili=d.document_id;sayfa=1;mesaj("");goster();listele()}catch(e){mesaj(e.message,1)}}
+function goster(){const p=sonuc.pages[sayfa-1],t=p.detections||[];$("bos").hidden=true;$("icerik").hidden=false;$("ad").textContent=sonuc.file_name;$("no").textContent=`${sayfa} / ${sonuc.pages.length}`;$("gezinti").hidden=sonuc.pages.length<2;$("geri").disabled=sayfa<2;$("ileri").disabled=sayfa>=sonuc.pages.length;
+$("n-el").textContent=t.filter(x=>x.type==="handwriting").length;$("n-imza").textContent=t.filter(x=>x.type==="signature").length;
+$("sayfahata").hidden=!p.error;$("sayfahata").textContent=p.error?.message||"";$("sahne").hidden=!!p.error;if(p.error)return;
+$("resim").src=`/api/documents/${sonuc.document_id}/pages/${sayfa}/image`;const v=$("kutular"),N="http://www.w3.org/2000/svg";v.setAttribute("viewBox",`0 0 ${p.width} ${p.height}`);
+v.replaceChildren(...t.map(x=>{const r=document.createElementNS(N,"rect"),b=document.createElementNS(N,"title"),[a,c,e,f]=x.bbox;r.setAttribute("x",a);r.setAttribute("y",c);r.setAttribute("width",e-a);r.setAttribute("height",f-c);r.setAttribute("class",x.type);b.textContent=(x.type==="signature"?"İmza":"El yazısı")+`, güven %${Math.round(x.confidence*100)}`;r.append(b);return r}))}
+async function yukle(f){if(!f)return;if(f.size>ayar.max_file_size)return mesaj(`Dosya en fazla ${ayar.max_file_size/1048576} MB olabilir.`,1);
+try{mesaj("Yükleniyor…");const v=new FormData();v.append("file",f);const y=await api("/api/documents",{method:"POST",body:v});for(;;){const j=await api("/api/jobs/"+y.job_id);mesaj("İşlem durumu: "+AD[j.status]);if(j.status==="failed"||j.status==="completed"){await listele();return ac(j)}await new Promise(r=>setTimeout(r,400))}}catch(e){mesaj(e.message,1)}}
+$("dosya").onchange=e=>{yukle(e.target.files[0]);e.target.value=""};
+const b=$("birak");b.ondragover=e=>{e.preventDefault();b.classList.add("ustte")};b.ondragleave=()=>b.classList.remove("ustte");b.ondrop=e=>{e.preventDefault();b.classList.remove("ustte");yukle(e.dataTransfer.files[0])};
+$("geri").onclick=()=>{sayfa--;goster()};$("ileri").onclick=()=>{sayfa++;goster()};
+$("g-el").onchange=e=>$("sahne").classList.toggle("gizle-el",!e.target.checked);$("g-imza").onchange=e=>$("sahne").classList.toggle("gizle-imza",!e.target.checked);
+$("sil").onclick=async()=>{if(!confirm("Belge ve sonuçları kalıcı olarak silinsin mi?"))return;try{await api("/api/documents/"+secili,{method:"DELETE"});secili=sonuc=null;$("icerik").hidden=true;$("bos").hidden=false;listele()}catch(e){mesaj(e.message,1)}};
+api("/api/config").then(c=>{ayar=c;$("sinir").textContent=`JPG, PNG veya PDF, en fazla ${c.max_file_size/1048576} MB ve ${c.max_pdf_pages} sayfa`}).catch(e=>mesaj(e.message,1));listele().catch(()=>{});
+</script>
+</html>

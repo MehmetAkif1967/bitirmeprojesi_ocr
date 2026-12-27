@@ -1,0 +1,33 @@
+{
+ "cek_1869": {
+  "el_yazisi": 8,
+  "imza": 1
+ },
+ "cek_1913": {
+  "el_yazisi": 2
+ },
+ "fatura_1894": {
+  "imza": 2
+ },
+ "fatura_1934_tr": {
+  "el_yazisi": 8,
+  "imza": 1
+ },
+ "fatura_1939_tr": {
+  "el_yazisi": 5
+ },
+ "makbuz_1903": {},
+ "senet_1858": {
+  "el_yazisi": 3
+ },
+ "senet_1914": {
+  "el_yazisi": 9,
+  "imza": 3
+ },
+ "senet_1933": {
+  "el_yazisi": 3
+ },
+ "senet_1936": {
+  "el_yazisi": 14
+ }
+}

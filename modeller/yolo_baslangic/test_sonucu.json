@@ -1,0 +1,21 @@
+{
+  "epoch": 30,
+  "egitim_orani": 1.0,
+  "test_kumesi": "sentetik, 225 görüntü",
+  "mAP50": 1.0,
+  "mAP50_95": 0.9082,
+  "sinif": {
+    "el_yazisi": {
+      "kesinlik": 0.9998,
+      "duyarlilik": 1.0,
+      "AP50": 1.0,
+      "AP50_95": 0.9077
+    },
+    "imza": {
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9984,
+      "AP50": 1.0,
+      "AP50_95": 0.9087
+    }
+  }
+}

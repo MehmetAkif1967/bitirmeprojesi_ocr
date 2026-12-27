@@ -1,0 +1,13 @@
+# Yüklenen belgeler ve sonuçları
+depo/
+# Kişisel veya izin gerektiren dosyalar
+*.docx
+*.pdf
+gercek_test/yerel/
+gercek_test/guncel_senet_denemesi.png
+# Yeniden indirilebilen veya üretilen dosyalar
+indirilen/
+__pycache__/
+.pytest_cache/
+.venv/
+.claude/
