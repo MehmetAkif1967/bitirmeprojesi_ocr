@@ -1,0 +1,114 @@
+DOCUMENT REPORT: edonusum-001.44.png
+======================================================================
+
+--- PAGE 1 ---
+Predicted Class : Invoice
+Confidence      : 0.9500
+Method          : early_exit_regex
+
+[HANDWRITTEN TEXT (TrOCR)]
+  (None)
+
+[PRINTED TEXT (PaddleOCR)]
+  - n  (bbox=[7, 7, 19, 21], conf=0.74)
+  - E-Belge Görüntüleyici  (bbox=[23, 6, 143, 23], conf=1.00)
+  - X  (bbox=[799, 6, 814, 20], conf=0.59)
+  - netsim  (bbox=[10, 123, 174, 167], conf=1.00)
+  - Y AZILI M  (bbox=[27, 167, 165, 184], conf=0.90)
+  - e-Arşiv Fatura  (bbox=[371, 167, 480, 187], conf=1.00)
+  - ÖRNEK IMZALI KAŞE  (bbox=[374, 194, 473, 214], conf=0.93)
+  - Erciyes Teknopark Tekno - 3  (bbox=[365, 209, 488, 225], conf=1.00)
+  - No:67/37 Melikgazi/KAYSERi  (bbox=[366, 222, 487, 235], conf=0.98)
+  - TEL: 0352 444 60 62  (bbox=[366, 234, 455, 247], conf=0.96)
+  - ÖRNEKV.D.: 1111111111  (bbox=[365, 244, 477, 260], conf=0.97)
+  - Netsim Yazılım A.§  (bbox=[2, 276, 113, 292], conf=0.99)
+  - Adres 1 uyumsoft  (bbox=[4, 292, 94, 306], conf=1.00)
+  - Talas/ Kayseri  (bbox=[7, 305, 78, 319], conf=1.00)
+  - Tel:  (bbox=[3, 319, 27, 335], conf=1.00)
+  - Web Sitesi:  (bbox=[3, 335, 63, 349], conf=1.00)
+  - E-Posta: dfsdf@ggh.gfgh  (bbox=[3, 349, 129, 366], conf=1.00)
+  - Vergi Dairesi:  (bbox=[1, 362, 76, 381], conf=1.00)
+  - VKN:  (bbox=[3, 380, 34, 394], conf=1.00)
+  - Sicil No: 150  (bbox=[4, 395, 69, 409], conf=1.00)
+  - Mersis No: 1111111111111111  (bbox=[4, 411, 158, 424], conf=1.00)
+  - İşletme Merkezi: Kayseri  (bbox=[3, 423, 128, 441], conf=1.00)
+  - SAYIN  (bbox=[12, 468, 54, 485], conf=1.00)
+  - Adres 1  (bbox=[12, 498, 55, 515], conf=1.00)
+  - Özelleştirme No:  (bbox=[580, 495, 678, 512], conf=0.98)
+  - TR1.2  (bbox=[690, 496, 723, 511], conf=1.00)
+  - 38280 TALAS/ KAYSERI TÜRKIYE  (bbox=[13, 511, 179, 527], conf=0.98)
+  - Senaryo:  (bbox=[578, 510, 636, 531], conf=1.00)
+  - EARSIVFATURA  (bbox=[690, 513, 769, 527], conf=1.00)
+  - E-Posta: arsiv@netsim.com.tr  (bbox=[13, 527, 162, 543], conf=1.00)
+  - Fatura Tipi:  (bbox=[580, 529, 649, 546], conf=1.00)
+  - SATIS  (bbox=[689, 530, 723, 545], conf=1.00)
+  - Tel:  (bbox=[13, 541, 37, 559], conf=1.00)
+  - Fatura No:  (bbox=[579, 545, 644, 562], conf=1.00)
+  - AKA2024000000002  (bbox=[689, 547, 791, 560], conf=1.00)
+  - Vergi Dairesi:  (bbox=[12, 557, 83, 571], conf=0.98)
+  - VKN:1111111111  (bbox=[14, 573, 104, 586], conf=1.00)
+  - ETTN:  (bbox=[309, 584, 348, 598], conf=0.99)
+  - Fatura Tarihi:  (bbox=[579, 562, 659, 578], conf=1.00)
+  - Fatura Saati:  (bbox=[580, 579, 657, 596], conf=1.00)
+  - 10:29:04  (bbox=[689, 579, 739, 596], conf=1.00)
+  - 12-06-2024  (bbox=[690, 564, 750, 577], conf=1.00)
+  - Sıra  (bbox=[6, 611, 36, 629], conf=0.96)
+  - No  (bbox=[9, 625, 32, 641], conf=1.00)
+  - Mal Hizmet  (bbox=[99, 620, 167, 634], conf=1.00)
+  - Miktar  (bbox=[242, 618, 285, 635], conf=1.00)
+  - Birim Fiyat  (bbox=[310, 620, 375, 634], conf=1.00)
+  - İskonto  (bbox=[394, 611, 444, 628], conf=0.97)
+  - Oranı  (bbox=[401, 626, 437, 641], conf=0.94)
+  - İskonto Tutarı  (bbox=[453, 616, 540, 635], conf=0.97)
+  - KDV Oranı  (bbox=[540, 619, 603, 633], conf=0.96)
+  - KDV Tutarı  (bbox=[621, 619, 685, 633], conf=0.97)
+  - Mal Hizmet Tutarı  (bbox=[701, 619, 804, 635], conf=1.00)
+  - 1  (bbox=[10, 650, 19, 662], conf=1.00)
+  - CÍHAZ-1  (bbox=[38, 647, 85, 664], conf=0.96)
+  - 1 Adet  (bbox=[262, 647, 301, 664], conf=1.00)
+  - 50.000 TL  (bbox=[332, 647, 386, 664], conf=0.99)
+  - %20,00  (bbox=[564, 647, 608, 665], conf=1.00)
+  - 10.000,00 TL  (bbox=[634, 647, 703, 664], conf=0.96)
+  - 50.000,00 TL  (bbox=[735, 647, 804, 664], conf=1.00)
+  - Mal Hizmet Toplam Tutarı  (bbox=[572, 674, 719, 690], conf=1.00)
+  - 50.000,00 TL  (bbox=[735, 675, 803, 689], conf=0.99)
+  - Toplam İskonto  (bbox=[627, 692, 718, 706], conf=0.99)
+  - 0,00 TL  (bbox=[762, 690, 804, 708], conf=1.00)
+  - İmzalanmamış  (bbox=[1, 743, 73, 760], conf=0.95)
+  - Yazdırmak için Kaydet  (bbox=[470, 742, 585, 759], conf=0.99)
+  - 1 Hepsine Uygula  (bbox=[605, 741, 691, 761], conf=0.97)
+  - Vazgeç  (bbox=[712, 742, 757, 762], conf=1.00)
+  - Kaydet  (bbox=[781, 742, 825, 760], conf=1.00)
+
+[SPATIALLY MERGED TEXT]
+n E-Belge Görüntüleyici X
+netsim
+Y AZILI M e-Arşiv Fatura
+ÖRNEK IMZALI KAŞE
+Erciyes Teknopark Tekno - 3
+No:67/37 Melikgazi/KAYSERi
+TEL: 0352 444 60 62
+ÖRNEKV.D.: 1111111111
+Netsim Yazılım A.§
+Adres 1 uyumsoft
+Talas/ Kayseri
+Tel:
+Web Sitesi:
+E-Posta: dfsdf@ggh.gfgh
+Vergi Dairesi:
+VKN:
+Sicil No: 150
+Mersis No: 1111111111111111
+İşletme Merkezi: Kayseri
+SAYIN
+Adres 1 Özelleştirme No: TR1.2
+38280 TALAS/ KAYSERI TÜRKIYE Senaryo: EARSIVFATURA
+E-Posta: arsiv@netsim.com.tr Fatura Tipi: SATIS
+Tel: Fatura No: AKA2024000000002
+Vergi Dairesi: Fatura Tarihi: 12-06-2024
+VKN:1111111111 ETTN: Fatura Saati: 10:29:04
+Sıra No Mal Hizmet Miktar Birim Fiyat İskonto Oranı İskonto Tutarı KDV Oranı KDV Tutarı Mal Hizmet Tutarı
+1 CÍHAZ-1 1 Adet 50.000 TL %20,00 10.000,00 TL 50.000,00 TL
+Mal Hizmet Toplam Tutarı 50.000,00 TL
+Toplam İskonto 0,00 TL
+İmzalanmamış Yazdırmak için Kaydet 1 Hepsine Uygula Vazgeç Kaydet
